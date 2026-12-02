@@ -1,0 +1,74 @@
+package com.claycode.cadastrousuario.business;
+
+import com.claycode.cadastrousuario.business.converter.UsuarioConverte;
+import com.claycode.cadastrousuario.business.dtos.UsuarioDTO;
+import com.claycode.cadastrousuario.business.dtos.UsuarioLoginDTO;
+import com.claycode.cadastrousuario.infrastructure.entity.Usuario;
+import com.claycode.cadastrousuario.infrastructure.exceptions.ConflictException;
+import com.claycode.cadastrousuario.infrastructure.exceptions.ResourceNotFoundException;
+import com.claycode.cadastrousuario.infrastructure.repository.UsuarioRepository;
+import com.claycode.cadastrousuario.infrastructure.security.JwtUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final UsuarioConverte usuarioConverte;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+
+    public UsuarioDTO salvarUsuario(UsuarioDTO dto) {
+        try {
+            tratarEmailExiste(dto.getEmail());
+            dto.setSenha(passwordEncoder.encode(dto.getSenha()));
+            Usuario entity = usuarioConverte.paraUsuario(dto);
+            return usuarioConverte.paraUsuarioDTO(usuarioRepository.save(entity));
+        } catch (ConflictException e) {
+            throw new ConflictException("Email já cadastrado. ", e.getCause());
+        }
+    }
+
+    public void tratarEmailExiste(String email) {
+        try {
+            boolean existe = verificarEmailExiste(email);
+            if (existe) {
+                throw new ConflictException("Email já cdastrado. " + email);
+            }
+        } catch (ConflictException e) {
+            throw new ConflictException("Email já cadastrado. ", e.getCause());
+        }
+    }
+
+    public Boolean verificarEmailExiste(String email) {
+        return usuarioRepository.existsByEmail(email);
+    }
+
+    public String login(UsuarioLoginDTO dto) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getSenha())
+        );
+        return "Bearer " + jwtUtil.generateToken(authentication.getName());
+    }
+
+    public UsuarioDTO buscarUsuarioPorEmail(String email) {
+        try {
+            return usuarioConverte.paraUsuarioDTO(usuarioRepository.findByEmail(email).orElseThrow(
+                    () -> new ResourceNotFoundException("Email não encontrado. " + email)
+            ));
+        } catch (ResourceNotFoundException e) {
+            throw new ResourceNotFoundException("Email não encontrado. ", e.getCause());
+        }
+    }
+
+    public void deletarUsuario(String email) {
+        usuarioRepository.deleteByEmail(email);
+    }
+}
