@@ -71,4 +71,14 @@ public class UsuarioService {
     public void deletarUsuario(String email) {
         usuarioRepository.deleteByEmail(email);
     }
+
+    public UsuarioDTO atualizarUsuario(UsuarioDTO dto, String token) {
+        String email = jwtUtil.extractUsername(token.substring(7));
+        dto.setSenha(dto.getSenha() != null ? passwordEncoder.encode(dto.getSenha()) : null);
+        Usuario entity = usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado. " + email)
+        );
+        entity = usuarioConverte.updateUsuario(dto, entity);
+        return usuarioConverte.paraUsuarioDTO(usuarioRepository.save(entity));
+    }
 }
