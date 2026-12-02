@@ -60,12 +60,15 @@ public class UsuarioService {
 
     public UsuarioDTO buscarUsuarioPorEmail(String email) {
         try {
-            Usuario entity = usuarioRepository.findByEmail(email).orElseThrow(
+            return usuarioConverte.paraUsuarioDTO(usuarioRepository.findByEmail(email).orElseThrow(
                     () -> new ResourceNotFoundException("Email não encontrado. " + email)
-            );
-            return usuarioConverte.paraUsuarioDTO(usuarioRepository.save(entity));
+            ));
         } catch (ResourceNotFoundException e) {
             throw new ResourceNotFoundException("Email não encontrado. ", e.getCause());
         }
+    }
+
+    public void deletarUsuario(String email) {
+        usuarioRepository.deleteByEmail(email);
     }
 }
