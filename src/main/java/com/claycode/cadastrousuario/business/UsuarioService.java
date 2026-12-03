@@ -1,11 +1,14 @@
 package com.claycode.cadastrousuario.business;
 
 import com.claycode.cadastrousuario.business.converter.UsuarioConverte;
+import com.claycode.cadastrousuario.business.dtos.EnderecoDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioLoginDTO;
+import com.claycode.cadastrousuario.infrastructure.entity.Endereco;
 import com.claycode.cadastrousuario.infrastructure.entity.Usuario;
 import com.claycode.cadastrousuario.infrastructure.exceptions.ConflictException;
 import com.claycode.cadastrousuario.infrastructure.exceptions.ResourceNotFoundException;
+import com.claycode.cadastrousuario.infrastructure.repository.EnderecoRepository;
 import com.claycode.cadastrousuario.infrastructure.repository.UsuarioRepository;
 import com.claycode.cadastrousuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,7 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final EnderecoRepository enderecoRepository;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO dto) {
         try {
@@ -72,7 +76,7 @@ public class UsuarioService {
         usuarioRepository.deleteByEmail(email);
     }
 
-    public UsuarioDTO atualizarUsuario(UsuarioDTO dto, String token) {
+    public UsuarioDTO atualizarDadosUsuario(UsuarioDTO dto, String token) {
         String email = jwtUtil.extractUsername(token.substring(7));
         dto.setSenha(dto.getSenha() != null ? passwordEncoder.encode(dto.getSenha()) : null);
         Usuario entity = usuarioRepository.findByEmail(email).orElseThrow(
@@ -80,5 +84,13 @@ public class UsuarioService {
         );
         entity = usuarioConverte.updateUsuario(dto, entity);
         return usuarioConverte.paraUsuarioDTO(usuarioRepository.save(entity));
+    }
+
+    public EnderecoDTO atualizarDadosEndereco(EnderecoDTO dto, Long id) {
+        Endereco entity = enderecoRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Id não encontrado. " + id)
+        );
+        entity = usuarioConverte.updateEndereco(dto, entity);
+        return usuarioConverte.paraEnderecoDTO(enderecoRepository.save(entity));
     }
 }

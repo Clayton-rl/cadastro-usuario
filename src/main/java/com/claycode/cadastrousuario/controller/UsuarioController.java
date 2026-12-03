@@ -1,6 +1,7 @@
 package com.claycode.cadastrousuario.controller;
 
 import com.claycode.cadastrousuario.business.UsuarioService;
+import com.claycode.cadastrousuario.business.dtos.EnderecoDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioLoginDTO;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +37,14 @@ public class UsuarioController {
     }
 
     @PutMapping
-    public ResponseEntity<UsuarioDTO> atualizarUsuario(@RequestBody UsuarioDTO dto,
+    public ResponseEntity<UsuarioDTO> atualizarDadosUsuario(@RequestBody UsuarioDTO dto,
                                                       @RequestHeader("Authorization") String token) {
-        return ResponseEntity.ok(usuarioService.atualizarUsuario(dto, token));
+        return ResponseEntity.ok(usuarioService.atualizarDadosUsuario(dto, token));
+    }
+
+    @PutMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> atualizarDadosEndereco(@RequestBody EnderecoDTO dto,
+                                                              @RequestParam("id") Long id) {
+        return ResponseEntity.ok(usuarioService.atualizarDadosEndereco(dto, id));
     }
 }
