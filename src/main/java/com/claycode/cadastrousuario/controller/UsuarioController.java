@@ -54,4 +54,16 @@ public class UsuarioController {
                                                               @RequestParam("id") Long id) {
         return ResponseEntity.ok(usuarioService.atualizarDadosTelefone(dto, id));
     }
+
+    @PostMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> cadastarEndereco(@RequestBody EnderecoDTO dto,
+                                                        @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(usuarioService.cadastrarEndereco(dto, token));
+    }
+
+    @PostMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> cadastrarTelefone(@RequestBody TelefoneDTO dto,
+                                                         @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(usuarioService.cadastrarTelefone(dto, token));
+    }
 }

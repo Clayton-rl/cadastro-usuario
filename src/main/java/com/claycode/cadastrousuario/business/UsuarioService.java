@@ -105,4 +105,22 @@ public class UsuarioService {
         entity = usuarioConverte.updateTelefone(dto, entity);
         return usuarioConverte.paraTelefoneDTO(telefoneRepository.save(entity));
     }
+
+    public EnderecoDTO cadastrarEndereco(EnderecoDTO dto, String token) {
+        String email = jwtUtil.extractUsername(token.substring(7));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado. " + email)
+        );
+        Endereco entity = usuarioConverte.paraEnderecoEntity(dto, usuario.getId());
+        return usuarioConverte.paraEnderecoDTO(enderecoRepository.save(entity));
+    }
+
+    public TelefoneDTO cadastrarTelefone(TelefoneDTO dto, String token) {
+        String email = jwtUtil.extractUsername(token.substring(7));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado. " + email)
+        );
+        Telefone entity = usuarioConverte.paraTelefoneEntity(dto, usuario.getId());
+        return usuarioConverte.paraTelefoneDTO(telefoneRepository.save(entity));
+    }
 }
