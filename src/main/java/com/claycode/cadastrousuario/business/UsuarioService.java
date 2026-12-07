@@ -1,11 +1,17 @@
 package com.claycode.cadastrousuario.business;
 
 import com.claycode.cadastrousuario.business.converter.UsuarioConverter;
+import com.claycode.cadastrousuario.business.dtos.EnderecoDTO;
+import com.claycode.cadastrousuario.business.dtos.TelefoneDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioDTO;
 import com.claycode.cadastrousuario.business.dtos.UsuarioLoginDTO;
+import com.claycode.cadastrousuario.infrastructure.entity.Endereco;
+import com.claycode.cadastrousuario.infrastructure.entity.Telefone;
 import com.claycode.cadastrousuario.infrastructure.entity.Usuario;
 import com.claycode.cadastrousuario.infrastructure.exceptions.ConflictException;
 import com.claycode.cadastrousuario.infrastructure.exceptions.ResourceNotFoundException;
+import com.claycode.cadastrousuario.infrastructure.repository.EnderecoRepository;
+import com.claycode.cadastrousuario.infrastructure.repository.TelefoneRepository;
 import com.claycode.cadastrousuario.infrastructure.repository.UsuarioRepository;
 import com.claycode.cadastrousuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +30,8 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final EnderecoRepository enderecoRepository;
+    private final TelefoneRepository telefoneRepository;
 
     public UsuarioDTO salvarUsuario(UsuarioDTO dto) {
         tratarEmail(dto.getEmail());
@@ -66,5 +74,31 @@ public class UsuarioService {
 
     public void deletarUsuarioPorEmail(String email) {
         usuarioRepository.deleteByEmail(email);
+    }
+
+    public UsuarioDTO atualizarDadosUsuario(UsuarioDTO dto, String token) {
+        String email = jwtUtil.extractUsername(token.substring(7));
+        dto.setSenha(dto.getSenha() != null ? passwordEncoder.encode(dto.getSenha()) : null);
+        Usuario entity = usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado. " + email)
+        );
+        entity = usuarioConverter.updateUsuario(dto, entity);
+        return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(entity));
+    }
+
+    public EnderecoDTO atualizarDadosEndereco(EnderecoDTO dto, Long id) {
+        Endereco entity = enderecoRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Id não encontrado. " + id)
+        );
+        entity = usuarioConverter.updateEndereco(dto, entity);
+        return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(entity));
+    }
+
+    public TelefoneDTO atualizarDadosTelefone(TelefoneDTO dto, Long id) {
+        Telefone entity = telefoneRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Id não encontrado. " + id)
+        );
+        entity = usuarioConverter.updateTelefone(dto, entity);
+        return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(entity));
     }
 }
