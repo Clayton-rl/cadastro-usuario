@@ -110,4 +110,13 @@ public class UsuarioService {
         Endereco entity = usuarioConverter.paraEnderecoEntity(dto, usuario.getId());
         return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(entity));
     }
+
+    public TelefoneDTO salvarTelefone(TelefoneDTO dto, String token) {
+        String email = jwtUtil.extractUsername(token.substring(7));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Email não encontrado. " + email)
+        );
+        Telefone entity = usuarioConverter.paraTelefoneEntity(dto, usuario.getId());
+        return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(entity));
+    }
 }

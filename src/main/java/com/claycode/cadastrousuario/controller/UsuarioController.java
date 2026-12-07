@@ -60,4 +60,10 @@ public class UsuarioController {
                                                       @RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(usuarioService.salvarEndereco(dto, token));
     }
+
+    @PostMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> salvarTelefone(@RequestBody TelefoneDTO dto,
+                                                      @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(usuarioService.salvarTelefone(dto, token));
+    }
 }

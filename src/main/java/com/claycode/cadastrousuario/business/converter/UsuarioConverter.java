@@ -131,4 +131,12 @@ public class UsuarioConverter {
                 .usuario_id(idUsuario)
                 .build();
     }
+
+    public Telefone paraTelefoneEntity(TelefoneDTO dto, Long idUsuario) {
+        return Telefone.builder()
+                .ddd(dto.getDdd())
+                .numero(dto.getNumero())
+                .usuario_id(idUsuario)
+                .build();
+    }
 }
